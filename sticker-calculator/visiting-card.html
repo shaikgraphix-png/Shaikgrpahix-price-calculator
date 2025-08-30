@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visiting Card Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Page-specific minor tweaks reusing sticker styles */
+    .panel .title { margin: 0 0 14px; font-weight: 800; color: var(--primary); }
+    .panel .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .panel .field label { font-size: 13px; color: var(--muted); }
+    .panel .field input { height: 42px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+    .panel .radio-group { display: grid; gap: 8px; }
+    .panel .radio { display: flex; gap: 8px; align-items: center; color: #374151; font-size: 14px; }
+    .size-wrap { margin-top: 8px; }
+    .vc-preview { width: 300px; max-width: 100%; aspect-ratio: 3.5 / 2; border: 2px dashed #cbd5e1; border-radius: 8px; background: repeating-linear-gradient(45deg, #f8fafc, #f8fafc 10px, #f1f5f9 10px, #f1f5f9 20px); display: flex; align-items: center; justify-content: center; color: #334155; font-weight: 700; margin-top: 6px; }
+    .vc-caption { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="brand">
+        <img class="logo" src="assets/logo.png" onerror="this.onerror=null;this.src='assets/logo.svg'" alt="logo" />
+        <h1>Visiting Card Calculator</h1>
+      </div>
+      <p>Calculate visiting card layout and pricing</p>
+    </header>
+
+    <div class="panels">
+      <section class="panel">
+        <div class="title">Card Details</div>
+          <div class="field">
+            <label>Card Size (fixed)</label>
+            <input type="text" value="3.5 in × 2 in (88.9 mm × 50.8 mm)" disabled />
+            <div class="size-wrap">
+              <div class="vc-preview">3.5" × 2"</div>
+              <div class="vc-caption">Preview (not to scale on all screens). Aspect ratio matches actual card.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Quantity (min 500, increments of 100)</label>
+            <input id="vcQty" type="number" step="100" min="500" value="500" />
+          </div>
+          
+          <div class="field">
+            <label style="font-size:14px;font-weight:600">Design File</label>
+            <div class="segmented" role="tablist">
+              <button id="vcDesignYesBtn" class="seg active" type="button" role="tab" aria-selected="true">I have a design file</button>
+              <button id="vcDesignNoBtn" class="seg" type="button" role="tab" aria-selected="false">No design file</button>
+            </div>
+            <div style="display:none">
+              <label class="radio"><input type="radio" name="vcDesign" id="vcDesignYes" value="yes" checked /> I have a design file</label>
+              <label class="radio"><input type="radio" name="vcDesign" id="vcDesignNo" value="no" /> No design file</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label style="font-size:14px;font-weight:600">Print Sides</label>
+            <div class="segmented" role="tablist">
+              <button id="vcSideSingleBtn" class="seg active" type="button" role="tab" aria-selected="true">Single side</button>
+              <button id="vcSideDoubleBtn" class="seg" type="button" role="tab" aria-selected="false">Front & Back</button>
+            </div>
+            <div style="display:none">
+              <label class="radio"><input type="radio" name="vcSides" id="vcSideSingle" value="single" checked /> Single side</label>
+              <label class="radio"><input type="radio" name="vcSides" id="vcSideDouble" value="double" /> Front & Back</label>
+            </div>
+          </div>
+      </section>
+
+      <section class="panel">
+        <div class="title">Paper Format Selection</div>
+        <div class="field">
+          <label>Select Paper Format:</label>
+          <select id="vcPaperFormat">
+            <option value='{"sheetWin":13,"sheetHin":19,"first":160,"additional":110}'>13 x 19 (11.5 x 17.5) - Art Board - Rs 160/110</option>
+            <option value='{"sheetWin":13,"sheetHin":19,"first":180,"additional":150}'>13 x 19 (11.5 x 17.5) - Linen - Rs 180/150</option>
+            <option value='{"sheetWin":13,"sheetHin":19,"first":140,"additional":100}'>13 x 19 (11.5 x 17.5) - Metallic - Rs 140/100</option>
+          </select>
+        </div>
+        <div class="product-card">
+          <div class="product-title">Product Details</div>
+          <p id="vcProductDesc"></p>
+          <ul id="vcProductHighlights"></ul>
+        </div>
+
+        <div class="pricing-card">
+          <div class="pricing-title">Pricing Information</div>
+          <div class="pricing-line">First Sheet: <strong id="vcPricingFirst">Rs 150</strong></div>
+          <div class="pricing-line">Additional Sheets: <strong id="vcPricingAdditional">Rs 100</strong></div>
+        </div>
+        <button id="vcCalc" class="btn-gradient">Calculate</button>
+
+        <div class="results-grid">
+          <div class="info-card">
+            <div class="info-title">Layout Information</div>
+            <div class="info-row"><span>Cards per sheet</span><strong id="vcPerSheet">-</strong></div>
+            <div class="info-row"><span>Cards per row</span><strong id="vcPerRow">-</strong></div>
+            <div class="info-row"><span>Number of rows</span><strong id="vcRows">-</strong></div>
+            <div class="info-row"><span>Sheets needed</span><strong id="vcSheets">-</strong></div>
+          </div>
+          <div class="info-card">
+            <div class="info-title">Cost Breakdown</div>
+            <div class="info-row"><span>Sheets required</span><strong id="vcSheets2">-</strong></div>
+            <div class="info-row"><span>Price per sheet</span><strong id="vcPriceLabel">-</strong></div>
+            <div class="info-row"><span>Print total</span><strong id="vcTotal">-</strong></div>
+
+            <div class="info-row"><span>Final price</span><strong id="vcGrand">-</strong></div>
+          </div>
+        </div>
+
+        <div id="vcOrderSection" style="display: none; margin-top: 24px;">
+          <button id="vcPlaceOrderBtn" class="btn-gradient" style="width: 100%; padding: 16px; font-size: 16px; font-weight: 600;">
+            📋 Place Order
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const $ = (id) => document.getElementById(id);
+      const LEN_IN = 3.5; // fixed
+      const WID_IN = 2.0; // fixed
+      const qtyInput = $("vcQty");
+      const PRICE_PER_SHEET = 180; // fixed price per sheet in ₹
+      const designYes = $("vcDesignYes");
+      const designNo = $("vcDesignNo");
+      const designYesBtn = $("vcDesignYesBtn");
+      const designNoBtn = $("vcDesignNoBtn");
+      const btn = $("vcCalc");
+      const outPerSheet = $("vcPerSheet");
+      const outSheets = $("vcSheets");
+      const outPriceLabel = $("vcPriceLabel");
+      const outTotal = $("vcTotal");
+      const outFee = $("vcDesignFee");
+      const outGrand = $("vcGrand");
+      const vcPaperFormat = document.getElementById('vcPaperFormat');
+      const vcPricingFirst = document.getElementById('vcPricingFirst');
+      const vcPricingAdditional = document.getElementById('vcPricingAdditional');
+      const vcSideSingle = document.getElementById('vcSideSingle');
+      const vcSideDouble = document.getElementById('vcSideDouble');
+      const vcSideSingleBtn = document.getElementById('vcSideSingleBtn');
+      const vcSideDoubleBtn = document.getElementById('vcSideDoubleBtn');
+      const vcOrderSection = document.getElementById('vcOrderSection');
+      const vcPlaceOrderBtn = document.getElementById('vcPlaceOrderBtn');
+      const vcProductDesc = document.getElementById('vcProductDesc');
+      const vcProductHighlights = document.getElementById('vcProductHighlights');
+
+      function parseVCFormat(){
+        try { return JSON.parse(vcPaperFormat.value); } catch { return null; }
+      }
+
+      function compute(){
+        const len = LEN_IN;
+        const wid = WID_IN;
+        const fmt = parseVCFormat();
+        const SHEET_W_IN = fmt ? fmt.sheetWin : 13;
+        const SHEET_H_IN = fmt ? fmt.sheetHin : 19;
+        let qty = parseInt(qtyInput.value || '0', 10);
+        if (Number.isNaN(qty)) qty = 500;
+        qty = Math.max(500, Math.ceil(qty / 100) * 100);
+        qtyInput.value = String(qty);
+
+        if(!len || !wid){
+          outPerSheet.textContent = '-';
+          outSheets.textContent = '-';
+          outPriceLabel.textContent = '-';
+          outTotal.textContent = '-';
+          outFee.textContent = '-';
+          outGrand.textContent = '-';
+          return;
+        }
+
+        const fit1x = Math.floor(SHEET_W_IN / wid);
+        const fit1y = Math.floor(SHEET_H_IN / len);
+        const count1 = Math.max(0, fit1x) * Math.max(0, fit1y);
+
+        const fit2x = Math.floor(SHEET_W_IN / len);
+        const fit2y = Math.floor(SHEET_H_IN / wid);
+        const count2 = Math.max(0, fit2x) * Math.max(0, fit2y);
+
+        const usingAlt = count2 > count1;
+        const perRow = usingAlt ? fit2x : fit1x;
+        const rows = usingAlt ? fit2y : fit1y;
+        const perSheet = Math.max(count1, count2);
+        const sheets = perSheet > 0 ? Math.ceil(qty / perSheet) : 0;
+        const first = fmt ? fmt.first : 150;
+        const addl = fmt ? fmt.additional : 100;
+        // Update pricing labels
+        vcPricingFirst.textContent = `Rs ${first}`;
+        vcPricingAdditional.textContent = `Rs ${addl}`;
+
+        // Update product details based on selection
+        const valueText = vcPaperFormat.options[vcPaperFormat.selectedIndex].text.toLowerCase();
+        const content = getVCProductContent(valueText);
+        vcProductDesc.textContent = content.description;
+        vcProductHighlights.innerHTML = content.highlights.map(h => `<li>${h}</li>`).join("");
+        let printTotal = sheets > 0 ? first + Math.max(0, sheets - 1) * addl : 0;
+        // Double-sided printing doubles print charge
+        if (vcSideDouble.checked) {
+          printTotal *= 2;
+        }
+        const grand = printTotal;
+
+        outPerSheet.textContent = String(perSheet);
+        document.getElementById('vcPerRow').textContent = String(perRow);
+        document.getElementById('vcRows').textContent = String(rows);
+        outSheets.textContent = String(sheets);
+        document.getElementById('vcSheets2').textContent = String(sheets);
+        const avgPerSheet = sheets > 0 ? printTotal / sheets : 0;
+        outPriceLabel.textContent = `₹ ${avgPerSheet.toFixed(2)} (avg)`;
+        outTotal.textContent = `₹ ${printTotal.toFixed(2)}`;
+        outGrand.textContent = `₹ ${grand.toFixed(2)}`;
+
+        // Show order button if calculation is valid
+        if (grand > 0 && vcOrderSection && vcPlaceOrderBtn) {
+          vcOrderSection.style.display = 'block';
+        } else if (vcOrderSection) {
+          vcOrderSection.style.display = 'none';
+        }
+      }
+
+      btn.addEventListener('click', compute);
+      // side toggle
+      vcSideSingleBtn.addEventListener('click', ()=>{ vcSideSingle.checked = true; vcSideDouble.checked = false; vcSideSingleBtn.classList.add('active'); vcSideDoubleBtn.classList.remove('active'); compute(); });
+      vcSideDoubleBtn.addEventListener('click', ()=>{ vcSideDouble.checked = true; vcSideSingle.checked = false; vcSideDoubleBtn.classList.add('active'); vcSideSingleBtn.classList.remove('active'); compute(); });
+      // segmented design toggle
+      designYesBtn.addEventListener('click', ()=>{ designYes.checked = true; designNo.checked = false; designYesBtn.classList.add('active'); designNoBtn.classList.remove('active'); compute(); });
+      designNoBtn.addEventListener('click', ()=>{ designNo.checked = true; designYes.checked = false; designNoBtn.classList.add('active'); designYesBtn.classList.remove('active'); compute(); });
+      [qtyInput,designYes,designNo].forEach(el=>{
+        el.addEventListener('change', compute);
+        el.addEventListener('input', (e)=>{
+          if (e.target === qtyInput) {
+            let val = parseInt(qtyInput.value || '0', 10);
+            if (Number.isNaN(val)) val = 500;
+            val = Math.max(500, Math.ceil(val / 100) * 100);
+            qtyInput.value = String(val);
+          }
+        });
+      });
+
+      // Paper format change event
+      vcPaperFormat.addEventListener('change', () => {
+        const valueText = vcPaperFormat.options[vcPaperFormat.selectedIndex].text.toLowerCase();
+        const fmt = parseVCFormat();
+        if (fmt) {
+          vcPricingFirst.textContent = `Rs ${fmt.first}`;
+          vcPricingAdditional.textContent = `Rs ${fmt.additional}`;
+        }
+        const content = getVCProductContent(valueText);
+        vcProductDesc.textContent = content.description;
+        vcProductHighlights.innerHTML = content.highlights.map(h => `<li>${h}</li>`).join("");
+        compute();
+      });
+
+      // Initialize product details
+      (function initVCProduct() {
+        const valueText = vcPaperFormat.options[vcPaperFormat.selectedIndex].text.toLowerCase();
+        const fmt = parseVCFormat();
+        if (fmt) {
+          vcPricingFirst.textContent = `Rs ${fmt.first}`;
+          vcPricingAdditional.textContent = `Rs ${fmt.additional}`;
+        }
+        const content = getVCProductContent(valueText);
+        vcProductDesc.textContent = content.description;
+        vcProductHighlights.innerHTML = content.highlights.map(h => `<li>${h}</li>`).join("");
+      })();
+
+      compute();
+
+      function getVCProductContent(valueText) {
+        if (valueText.includes("art board")) {
+          return {
+            description: "Our 13 × 19 inch printed sheets are cut into standard 3.5 × 2 inch business cards with a smooth matte lamination. These cards are made for those who want a sleek, non-glossy look with a professional finish that lasts.",
+            highlights: [
+              "Smooth Matte Finish – No glare, just style",
+              "High-Quality Digital Print – Crisp, vibrant, and detailed",
+              "Standard Card Size – 3.5 × 2 inches, perfect for wallets and holders",
+              "Printed on 13 × 19 Inch Sheets – Precision cut for consistency",
+              "Durable & Scratch-Resistant – Made to handle daily use",
+              "Professional Look – Perfect for networking, meetings, and branding",
+              "Just design, print, and hand them out with confidence."
+            ]
+          };
+        }
+        if (valueText.includes("linen")) {
+          return {
+            description: "Our 13 × 19 inch sheets are cut into standard 3.5 × 2 inch cards with an elegant linen texture. With no lamination, the natural woven finish adds character and sophistication, giving your brand a timeless professional look.",
+            highlights: [
+              "Elegant Linen Texture – A subtle fabric-like finish",
+              "Classic Look – Timeless and professional",
+              "Standard Card Size – 3.5 × 2 inches",
+              "Printed on 13 × 19 Inch Sheets – Precision cut for a clean finish",
+              "Premium Card Stock – Strong and durable",
+              "Sharp Printing – Clean text and detailed logos",
+              "Just hand them over, and let the texture speak for itself."
+            ]
+          };
+        }
+        // metallic
+        return {
+          description: "Our 13 × 19 inch metallic sheets are cut into standard 3.5 × 2 inch business cards with a shimmering reflective finish. Designed to shine, these cards add a bold and luxurious touch to your brand identity.",
+          highlights: [
+            "Shiny Metallic Finish – Dazzling and unique",
+            "Luxurious Look – Perfect for premium branding",
+            "Standard Card Size – 3.5 × 2 inches",
+            "Printed on 13 × 19 Inch Sheets – Precision cut for accuracy",
+            "High-Quality Print – Sharp, vibrant, and professional",
+            "Durable Material – Built to last with style",
+            "Just hand them out, and make your brand unforgettable."
+          ]
+        };
+      }
+
+      // Order button functionality
+      if (vcPlaceOrderBtn) {
+        vcPlaceOrderBtn.addEventListener('click', function() {
+          const quantity = qtyInput.value;
+          const printTotal = outTotal.textContent;
+          const grandTotal = outGrand.textContent;
+          
+          // Get visiting card details for order
+          const cardSize = '3.5 in × 2 in (88.9 mm × 50.8 mm)';
+          const printSides = vcSideDouble.checked ? 'Front & Back' : 'Single side';
+          const designFile = designNo.checked ? 'No design file' : 'I have a design file';
+          
+          // Build order details
+          const orderDetails = {
+            productType: 'Visiting Cards',
+            quantity: quantity,
+            cardSize: cardSize,
+            printSides: printSides,
+            designFile: designFile,
+            totalCost: printTotal,
+            grandTotal: grandTotal
+          };
+          
+          // Redirect to order form
+          const params = new URLSearchParams({
+            productType: orderDetails.productType,
+            quantity: orderDetails.quantity,
+            cardSize: orderDetails.cardSize,
+            printSides: orderDetails.printSides,
+            designFile: orderDetails.designFile,
+            totalCost: orderDetails.totalCost,
+            grandTotal: orderDetails.grandTotal
+          });
+          
+          window.location.href = `order-form.html?${params.toString()}`;
+        });
+      }
+
+      compute();
+    })();
+  </script>
+</body>
+</html>
+
+

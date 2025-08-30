@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sticker Calculator</title>
+    <link rel="icon" href="assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div class="app">
+        <header class="hero">
+            <div class="brand">
+                <img class="logo" src="assets/logo.png" onerror="this.onerror=null;this.src='assets/logo.svg'" alt="ShaikGraphix logo" />
+                <h1>Sticker Calculator</h1>
+            </div>
+            <p>Calculate sticker quantities and pricing for your sheets</p>
+        </header>
+
+        <div class="panels">
+            <section class="panel">
+                <div class="panel-title">Sticker Details</div>
+                <div class="section">
+                    <label class="label">Sticker Dimensions Unit:</label>
+                    <div class="segmented" role="tablist">
+                        <button id="dimUnitMm" class="seg active" type="button" role="tab" aria-selected="true">mm</button>
+                        <button id="dimUnitIn" class="seg" type="button" role="tab" aria-selected="false">inches</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Sticker Length: <span id="labelLenUnit">mm</span></label>
+                    <input id="length" type="number" min="0" step="0.01" placeholder="30" />
+                </div>
+                <div class="field">
+                    <label>Sticker Width: <span id="labelWidUnit">mm</span></label>
+                    <input id="width" type="number" min="0" step="0.01" placeholder="20" />
+                </div>
+
+
+
+                <div class="field" style="display: none;">
+                    <label>Spacing Between Stickers: <span id="labelSpaceUnit">mm</span></label>
+                    <input id="spacing" type="number" min="0" step="0.01" value="2" />
+                </div>
+                <div class="field">
+                    <label style="color: #6b7280; font-size: 13px;">Spacing: 2mm (fixed)</label>
+                </div>
+                <div class="field">
+                    <label>Quantity Needed:</label>
+                    <input id="quantity" type="number" min="1" step="1" placeholder="100" />
+                </div>
+
+                <div class="section">
+                    <label class="label">Design File:</label>
+                    <div class="segmented" role="tablist">
+                        <button id="designYesBtn" class="seg active" type="button" role="tab" aria-selected="true">I have a design file</button>
+                        <button id="designNoBtn" class="seg" type="button" role="tab" aria-selected="false">No design file</button>
+                    </div>
+                    <div style="display:none">
+                        <label class="radio"><input type="radio" name="designOpt" id="designYes" value="yes" checked /> I have a design file</label>
+                        <label class="radio"><input type="radio" name="designOpt" id="designNo" value="no" /> No design file</label>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-title">Paper Format Selection</div>
+                <div class="field">
+                    <label>Select Paper Format:</label>
+                    <select id="paperFormat">
+                        <option value='{"sheetWmm":292.1,"sheetHmm":444.5,"first":150,"additional":100}'>13 x 19 (11.5 x 17.5) - Artsticker - Rs 150/100</option>
+                        <option value='{"sheetWmm":292.1,"sheetHmm":444.5,"first":180,"additional":130}'>13 x 19 (11.5 x 17.5) - Synthetic - Rs 180/130</option>
+                        <option value='{"sheetWmm":292.1,"sheetHmm":444.5,"first":180,"additional":130}'>13 x 19 (11.5 x 17.5) - Transparent - Rs 180/130</option>
+                    </select>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-title">Product Details</div>
+                    <p id="productDesc"></p>
+                    <ul id="productHighlights"></ul>
+                </div>
+
+                <div class="pricing-card">
+                    <div class="pricing-title">Pricing Information</div>
+                    <div class="pricing-line">First Sheet: <strong id="pricingFirst">Rs 150</strong></div>
+                    <div class="pricing-line">Additional Sheets: <strong id="pricingAdditional">Rs 100</strong></div>
+                </div>
+
+                <button id="calculate" class="btn-gradient">Calculate</button>
+
+                <div class="results-grid">
+                    <div class="info-card">
+                        <div class="info-title">Layout Information</div>
+                        <div class="info-row"><span>Stickers per sheet:</span><strong id="rPerSheet">-</strong></div>
+                        <div class="info-row"><span>Stickers per row:</span><strong id="rPerRow">-</strong></div>
+                        <div class="info-row"><span>Number of rows:</span><strong id="rRows">-</strong></div>
+                        <div class="info-row"><span>Sheets needed:</span><strong id="rSheets">-</strong></div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-title">Cost Breakdown</div>
+                        <div class="info-row"><span>Sheets required:</span><strong id="cSheets">-</strong></div>
+                        <div class="info-row"><span>Price per sheet:</span><strong id="cPricePerSheet">-</strong></div>
+                        <div class="info-row"><span>Total cost:</span><strong id="rCost">-</strong></div>
+
+                        <div class="info-row"><span>Cost per sticker:</span><strong id="cPerSticker">-</strong></div>
+                        <div class="info-row"><span>Grand total:</span><strong id="rGrand">-</strong></div>
+                    </div>
+                </div>
+
+                <div id="orderSection" style="display: none; margin-top: 24px;">
+                    <button id="placeOrderBtn" class="btn-gradient" style="width: 100%; padding: 16px; font-size: 16px; font-weight: 600;">
+                        📋 Place Order
+                    </button>
+                </div>
+
+                
+            </section>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    </body>
+    </html>
+
+
